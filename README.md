@@ -58,6 +58,8 @@ Colours: body #1F66DD (flat for the first 1/phi^2) to #1747C2, wedge #0A9FE6 to 
 
 `docs/construction/` holds ten drawings, one rule per step: the body, one span, the grid, vias, the antenna, the legs, the corners, the colours, the name, and clear space with small sizes. `build.py` draws them from the same `system.py` as the logo, so they never go out of date.
 
+`docs/brand/` is the brand sheet: the logo as it is used, one tile per use (on white, on dark, with the name, one colour, small sizes in real pixels, icons and avatars, colours, the name, clear space and minimum size, don'ts), and `brand-sheet.svg` with every tile on one page. `sheet.py` draws them after `dist/`, from the same files.
+
 ## Rebuild
 
 ```sh
@@ -66,7 +68,7 @@ brew install librsvg                         # rsvg-convert, for the PNGs
 python3 generator/build.py                   # rewrites dist/ from scratch
 ```
 
-`build.py` deletes and rewrites `dist/` and rewrites `docs/construction/` every run: never edit those files by hand.
+`build.py` deletes and rewrites `dist/` and rewrites `docs/construction/` and `docs/brand/` every run: never edit those files by hand.
 
 ## Files
 
@@ -75,5 +77,6 @@ python3 generator/build.py                   # rewrites dist/ from scratch
 - `generator/wordmark.py`: outlines the name from Barlow.
 - `generator/lockup.py`: places the name next to the logo.
 - `generator/steps.py`: the construction drawings.
-- `generator/build.py`: writes `dist/` and `docs/construction/`.
+- `generator/sheet.py`: the brand sheet.
+- `generator/build.py`: writes `dist/`, `docs/construction/` and `docs/brand/`.
 - `generator/fonts/BarlowGX.ttf`: Barlow variable font, SIL Open Font License (`OFL.txt` beside it).

@@ -1,11 +1,11 @@
-"""Builds every file in dist/ and the construction drawings in docs/construction/ from the logo system. Run from the repo root:  python3 generator/build.py
+"""Builds every file in dist/, the construction drawings in docs/construction/ and the brand sheet in docs/brand/ from the logo system. Run from the repo root:  python3 generator/build.py
 Needs: fonttools and uharfbuzz (pip install -r generator/requirements.txt), and rsvg-convert (librsvg) for PNGs."""
 import os, shutil, struct, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from system import geometry, SMALL, ICON_VB, MARK_VB
 from render import mark, svg
 from lockup import name, LOCK_VB
-import steps
+import steps, sheet
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, 'dist')
@@ -77,3 +77,5 @@ for ground in ('light', 'dark'):
 print('dist built:', sum(len(fs) for _, _, fs in os.walk(DIST)), 'files')
 # construction drawings: how the logo is built, one rule per step
 print('construction drawings:', len(steps.write_all(os.path.join(ROOT, 'docs', 'construction'))))
+# brand sheet: the logo as it is used, one tile per use and all tiles on one page
+print('brand sheet:', len(sheet.write_all(os.path.join(ROOT, 'docs', 'brand'), DIST)))
