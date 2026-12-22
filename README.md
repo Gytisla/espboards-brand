@@ -1,0 +1,73 @@
+# espboards-brand
+
+The espboards logo: the generator that draws it, and the finished files every project uses.
+Projects only copy files from `dist/`; nothing else needs to run Python.
+
+## Which file to use
+
+| Need | File |
+| --- | --- |
+| Logo next to the name, light background | `dist/svg/colour/lockup-light.svg` |
+| Logo next to the name, dark background | `dist/svg/colour/lockup-dark.svg` |
+| Site header (drawing 35 px tall) | `dist/svg/colour/lockup-light-small.svg` / `lockup-dark-small.svg` |
+| Logo alone, with its clear space built in (avatars, app icons) | `dist/svg/colour/icon.svg` |
+| Logo alone, cropped tight to the leg tips | `dist/svg/colour/mark.svg` |
+| Favicon | `dist/favicon.svg`, `dist/favicon.ico` (16, 32, 48), `dist/png/favicon-*.png`: the small mark cropped tight, no clear space |
+| iOS home screen | `dist/png/apple-touch-icon.png` (180, white ground) |
+| Web app manifest | `dist/png/icon-192.png`, `dist/png/icon-512.png` |
+| Email and places that take no SVG | `dist/png/lockup-light-70.png` and friends (height in the name) |
+| One flat colour (print, embroidery, 3D print) | `dist/svg/print/` (flat #1F66DD, dark name) |
+| Mono | `dist/svg/black/`, `dist/svg/white/` |
+
+Every `-small` file is the small-size version: use it whenever the drawing is shown 64 px tall or smaller.
+
+## Rules
+
+- **Small sizes.** At 64 px and below, use the `-small` files. Only the circuit inside the chip is smaller (x 17/19), so its rings keep one more trace width of air from the chip edge; the chip, corners, legs and box are identical.
+- **Clear space.** One leg reach of air (127.5 on the 1000 grid, about 16% of the drawing's height) around the ink, for every use. `icon` files include it; `mark` and `lockup` files are cropped tight to the ink, so leave it around them. The favicon is the one exception: a browser tab frames it, so it is the tight small mark and the chip gets every pixel.
+- **Minimum size.** 16 px (the favicon).
+- **Do not** recolour the full-colour logo, stretch it, add shadows, or paint the traces: they are see-through cut-outs and must show the background.
+- **The name** is "ESPboards" (ESP in capitals), set in Barlow and drawn as outlines: ESP at weight 152, boards at 120. Never retype it in another font.
+
+## The system
+
+Everything comes from the chip body, 540 on a 1000 canvas, through the golden ratio (phi) for the big proportions and small whole numbers for the small parts. `generator/system.py` holds every number with its rule:
+
+| Part | Rule | Value |
+| --- | --- | --- |
+| Leg row and circuit span | body / phi | 333.7 |
+| Grid pitch | span / 3 (4 columns) | 111.2 |
+| Trace width s | pitch / 5 | 22.25 |
+| Via pad / ring | s / 2s | 22.25 / 44.5 |
+| Loose trace end | round tip flush with the via rings (1.5s) | 33.4 |
+| Leg width | 4 legs + 3 spaces fill the row, space = leg / phi | 57.0 |
+| Leg reach (tip to body) | body / phi^3 | 127.5 |
+| Leg gap to body / leg corners | s / s/2 | 22.25 / 11.1 |
+| Chip corner | margin / phi (= leg reach / 2) | 63.7 |
+| Trace bends | centre-line radius s | 22.25 |
+| Clear space | leg reach | 127.5 |
+| Optical nudge (icon files) | logo one trace width below the box centre | 22.25 |
+| Name: caps | across the leg row (= body / phi) | 333.7 |
+| Name: gap from leg tips | body / phi^2 (= 2 x margin) | 206.3 |
+| Name: weights | Barlow wght = stem width: boards = leg, ESP = leg x sqrt(phi) | 120 / 152 |
+| Small version | circuit x 17/19: rings keep one more s of air | 0.895 |
+
+Colours: body #1F66DD (flat for the first 1/phi^2) to #1747C2, wedge #0A9FE6 to #1C6FDF, legs #1F66DD to #3D8BF0, pads #1038B0 to #0A9FE6. Name #0B1220 on light grounds, white on dark.
+
+## Rebuild
+
+```sh
+pip install -r generator/requirements.txt    # fonttools, uharfbuzz
+brew install librsvg                         # rsvg-convert, for the PNGs
+python3 generator/build.py                   # rewrites dist/ from scratch
+```
+
+`build.py` deletes and rewrites `dist/` every run: never edit files in `dist/` by hand.
+
+## Files
+
+- `generator/system.py`: every number and path.
+- `generator/render.py`: draws the SVG (traces and rings are mask cut-outs).
+- `generator/wordmark.py`: outlines the name from Barlow.
+- `generator/build.py`: writes `dist/`.
+- `generator/fonts/BarlowGX.ttf`: Barlow variable font, SIL Open Font License (`OFL.txt` beside it).
