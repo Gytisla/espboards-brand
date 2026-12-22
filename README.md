@@ -54,6 +54,10 @@ Everything comes from the chip body, 540 on a 1000 canvas, through the golden ra
 
 Colours: body #1F66DD (flat for the first 1/phi^2) to #1747C2, wedge #0A9FE6 to #1C6FDF, legs #1F66DD to #3D8BF0, pads #1038B0 to #0A9FE6. Name #0B1220 on light grounds, white on dark.
 
+## How it is built
+
+`docs/construction/` holds ten drawings, one rule per step: the body, one span, the grid, vias, the antenna, the legs, the corners, the colours, the name, and clear space with small sizes. `build.py` draws them from the same `system.py` as the logo, so they never go out of date.
+
 ## Rebuild
 
 ```sh
@@ -62,12 +66,14 @@ brew install librsvg                         # rsvg-convert, for the PNGs
 python3 generator/build.py                   # rewrites dist/ from scratch
 ```
 
-`build.py` deletes and rewrites `dist/` every run: never edit files in `dist/` by hand.
+`build.py` deletes and rewrites `dist/` and rewrites `docs/construction/` every run: never edit those files by hand.
 
 ## Files
 
 - `generator/system.py`: every number and path.
 - `generator/render.py`: draws the SVG (traces and rings are mask cut-outs).
 - `generator/wordmark.py`: outlines the name from Barlow.
-- `generator/build.py`: writes `dist/`.
+- `generator/lockup.py`: places the name next to the logo.
+- `generator/steps.py`: the construction drawings.
+- `generator/build.py`: writes `dist/` and `docs/construction/`.
 - `generator/fonts/BarlowGX.ttf`: Barlow variable font, SIL Open Font License (`OFL.txt` beside it).

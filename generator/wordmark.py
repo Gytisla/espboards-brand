@@ -40,7 +40,7 @@ def _run(weight):
 
 
 def outlines():
-    """glyph paths in font units with the E's left side bearing and the last letter's right ink edge"""
+    """glyph paths in font units, the E's left side bearing, the b's left ink edge and the last letter's right ink edge"""
     E, b = _run(WE), _run(WB)
     glyphs = E[:SPLIT] + b[SPLIT:]
     x, parts = 0, []
@@ -48,7 +48,9 @@ def outlines():
         parts.append((x + g['dx'], g['d']))
         if i == 0:
             lsb = g['bounds'][0]
+        if i == SPLIT:
+            b_left = x + g['dx'] + g['bounds'][0]
         if i == len(glyphs) - 1:
             ink_right = x + g['dx'] + g['bounds'][2]
         x += g['adv']
-    return dict(parts=parts, lsb=lsb, ink_right=ink_right)
+    return dict(parts=parts, lsb=lsb, ink_right=ink_right, b_left=b_left)
