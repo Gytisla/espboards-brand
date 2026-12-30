@@ -91,9 +91,28 @@ def github_preview():
     return banner(1280, 640, (0, 0, 1280, 640), 380, '-g')
 
 
+def cover_16x9():
+    # 1920 x 1080 (16:9): Pinterest profile cover, Discord server banner (shown 960 x 540) and invite splash.
+    return banner(1920, 1080, (0, 0, 1920, 1080), 500, '-c')
+
+
+def linkedin():
+    # 4200 x 700, LinkedIn's page cover size (LinkedIn Help, "Image specifications for your LinkedIn Pages").
+    # The page logo sits over the lower left; the centred group stays clear of it.
+    return banner(4200, 700, (0, 0, 4200, 700), 480, '-l')
+
+
+def etsy():
+    # 3360 x 840, Etsy's big shop banner (4:1); phones show the middle.
+    return banner(3360, 840, (0, 0, 3360, 840), 560, '-e')
+
+
 BANNERS = {
     'youtube-banner-2560x1440': (youtube, 2560),
     'x-header-1500x500': (x_header, 1500),
     'facebook-cover-1640x924': (facebook, 1640),
     'github-social-preview-1280x640': (github_preview, 1280),
+    'cover-16x9-1920x1080': (cover_16x9, 1920),
+    'linkedin-cover-4200x700': (linkedin, 4200),
+    'etsy-banner-3360x840': (etsy, 3360),
 }
