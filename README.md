@@ -16,6 +16,7 @@ Projects only copy files from `dist/`; nothing else needs to run Python.
 | iOS home screen | `dist/png/apple-touch-icon.png` (180, white ground) |
 | Web app manifest | `dist/site.webmanifest`, beside `dist/png/` (its icon paths are relative: keep the two together or edit the paths). Icons 192 and 512, plus the Android icon below as `maskable`; white top bar, dark ground |
 | Android home screen ("maskable" icon) | `dist/png/icon-maskable-192.png`, `-512.png` (`dist/svg/colour/icon-maskable.svg`): the colour logo on the dark ink #0B1220, its ink inside a circle of 0.34 x the size, so any shape a phone cuts it to keeps the whole logo |
+| Social media | `dist/social/`: profile picture (1080 and 500, the logo on dark), YouTube banner 2560 x 1440, X header 1500 x 500, Facebook cover 1640 x 924, GitHub repo preview 1280 x 640, and see-through logo PNGs in `dist/social/logo/` (chip in colour and white, logo with name for dark and light) |
 | Share picture (og:image, 1200 x 630) | `dist/png/share.png`: the site default. `dist/png/share-light.png`: a light spare (GitHub repo preview, email header) |
 | Email and places that take no SVG | `dist/png/lockup-light-70.png` and friends (height in the name) |
 | One flat colour (print, embroidery, 3D print) | `dist/svg/print/` (flat #1F66DD, dark name) |
@@ -81,6 +82,8 @@ python3 generator/build.py                   # rewrites dist/ from scratch
 - `generator/steps.py`: the construction drawings.
 - `generator/sheet.py`: the brand sheet.
 - `generator/share.py`: the share pictures; every word is Barlow drawn as outlines.
+- `generator/social.py`: the social media pictures. The banners (picked 2026-12-30) put the name, the headline and the address on the left and the DevKitC pinout on the right, fading out, centred as one group inside the area each network always shows.
+- `generator/assets/devkitc-pinout.svg`: a copy of espboards `content/boards/esp32/pinouts/esp32-devkitc-pinout-high-resolution.svg`, used by the banners. When that sheet changes, copy it again and rebuild.
 - `generator/assets/share-board.png`: the board drawing on the dark share picture, cropped (x 560 to 1200) from espboards `content/img/hero.png`, the share picture before 2026-12-30.
 - `generator/build.py`: writes `dist/`, `docs/construction/` and `docs/brand/`.
 - `generator/fonts/BarlowGX.ttf`: Barlow variable font, SIL Open Font License (`OFL.txt` beside it).

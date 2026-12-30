@@ -103,3 +103,23 @@ print('dist built:', sum(len(fs) for _, _, fs in os.walk(DIST)), 'files')
 print('construction drawings:', len(steps.write_all(os.path.join(ROOT, 'docs', 'construction'))))
 # brand sheet: the logo as it is used, one tile per use and all tiles on one page
 print('brand sheet:', len(sheet.write_all(os.path.join(ROOT, 'docs', 'brand'), DIST)))
+# social media: profile picture, banners, and logo files ready to save (dist/social/, see social.py)
+import social
+S = os.path.join(DIST, 'social')
+def _svgpng(text, rel, width):
+    tmp = os.path.join(DIST, 'social.tmp.svg')
+    open(tmp, 'w').write(text)
+    out = os.path.join(S, rel)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    subprocess.check_call(['rsvg-convert', '-w', str(width), tmp, '-o', out])
+    os.remove(tmp)
+_svgpng(social.profile(), 'profile-picture-1080.png', 1080)
+_svgpng(social.profile(), 'profile-picture-500.png', 500)
+for nm, (draw, w) in social.BANNERS.items():
+    _svgpng(draw(), f'{nm}.png', w)
+for ground in ('light', 'dark'):
+    png(os.path.join(C, f'lockup-{ground}.svg'), f'social/logo/espboards-logo-text-{ground}-bg.png', 400, height=True)
+    shutil.copy(os.path.join(C, f'lockup-{ground}.svg'), os.path.join(S, 'logo', f'espboards-logo-text-{ground}-bg.svg'))
+png(os.path.join(C, 'mark.svg'), 'social/logo/espboards-mark-1024.png', 1024)
+png(os.path.join(DIST, 'svg', 'white', 'mark.svg'), 'social/logo/espboards-mark-white-1024.png', 1024)
+shutil.copy(os.path.join(C, 'mark.svg'), os.path.join(S, 'logo', 'espboards-mark.svg'))
