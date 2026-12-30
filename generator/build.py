@@ -2,10 +2,11 @@
 Needs: fonttools and uharfbuzz (pip install -r generator/requirements.txt), and rsvg-convert (librsvg) for PNGs."""
 import os, shutil, struct, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from system import geometry, SMALL, ICON_VB, MARK_VB
+from system import geometry, SMALL, ICON_VB, MARK_VB, OUT, span, f
 from render import mark, svg
 from lockup import name, LOCK_VB
-import steps, sheet
+import json
+import steps, sheet, share
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, 'dist')
@@ -13,6 +14,8 @@ BIG, SM = geometry(1.0), geometry(SMALL)
 INK_LIGHT, INK_DARK = '#0B1220', '#FFFFFF'    # the name on light grounds, on dark grounds
 PRINT = '#1F66DD'                            # one flat blue for print (the body's main colour)
 BLACK, WHITE = '#000000', '#FFFFFF'
+GROUND = '#0B1220'                           # the Android icon's ground (the dark ink)
+SAFE = 0.34                                  # Android icon: the ink's outer circle, as a share of the icon size
 
 def write(rel, text):
     path = os.path.join(DIST, rel)
@@ -69,6 +72,27 @@ for n in (128, 192, 256, 512, 1024):
     png(os.path.join(C, 'icon.svg'), f'png/icon-{n}.png', n)
 png(os.path.join(C, 'icon.svg'), 'png/apple-touch-icon.png', 180, background='#FFFFFF')
 ico(fav_pngs, 'favicon.ico')
+# Android icon ("maskable"): the logo on a solid ground. Phones cut it to a circle, squircle or rounded square
+# and always keep a circle of 0.4 x the size; the ink's outer circle (the leg row's corners) sits on 0.34.
+ink_r = ((span / 2) ** 2 + (OUT / 2) ** 2) ** 0.5
+k = SAFE * 1000 / ink_r
+write('svg/colour/icon-maskable.svg', svg((0, 0, 1000, 1000),
+      f'<rect width="1000" height="1000" fill="{GROUND}"/><g transform="translate(500 500) scale({k:.6f}) translate(-500 -500)">{mark(BIG)}</g>'))
+for n in (192, 512):
+    png(os.path.join(C, 'icon-maskable.svg'), f'png/icon-maskable-{n}.png', n)
+# web app manifest: icon paths are relative to the manifest, so it sits beside png/
+write('site.webmanifest', json.dumps({
+    'name': 'ESPboards', 'short_name': 'ESPboards', 'start_url': '/', 'display': 'minimal-ui',
+    'theme_color': '#FFFFFF', 'background_color': GROUND,
+    'icons': [{'src': f'png/icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': 'any'} for n in (192, 512)]
+           + [{'src': f'png/icon-maskable-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': 'maskable'} for n in (192, 512)],
+}, indent=2) + '\n')
+# share pictures (og:image, 1200 x 630): drawn as SVG, shipped as PNG since link previews take no SVG
+for nm, draw in (('share', share.dark), ('share-light', share.light)):
+    tmp = os.path.join(DIST, f'{nm}.tmp.svg')
+    open(tmp, 'w').write(draw())
+    png(tmp, f'png/{nm}.png', share.H, height=True)
+    os.remove(tmp)
 # lockups as PNG for email and places that take no SVG (height in px)
 for ground in ('light', 'dark'):
     png(os.path.join(C, f'lockup-{ground}-small.svg'), f'png/lockup-{ground}-35.png', 35, height=True)

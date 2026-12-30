@@ -14,7 +14,9 @@ Projects only copy files from `dist/`; nothing else needs to run Python.
 | Logo alone, cropped tight to the leg tips | `dist/svg/colour/mark.svg` |
 | Favicon | `dist/favicon.svg`, `dist/favicon.ico` (16, 32, 48), `dist/png/favicon-*.png`: the small mark cropped tight, no clear space |
 | iOS home screen | `dist/png/apple-touch-icon.png` (180, white ground) |
-| Web app manifest | `dist/png/icon-192.png`, `dist/png/icon-512.png` |
+| Web app manifest | `dist/site.webmanifest`, beside `dist/png/` (its icon paths are relative: keep the two together or edit the paths). Icons 192 and 512, plus the Android icon below as `maskable`; white top bar, dark ground |
+| Android home screen ("maskable" icon) | `dist/png/icon-maskable-192.png`, `-512.png` (`dist/svg/colour/icon-maskable.svg`): the colour logo on the dark ink #0B1220, its ink inside a circle of 0.34 x the size, so any shape a phone cuts it to keeps the whole logo |
+| Share picture (og:image, 1200 x 630) | `dist/png/share.png`: the site default. `dist/png/share-light.png`: a light spare (GitHub repo preview, email header) |
 | Email and places that take no SVG | `dist/png/lockup-light-70.png` and friends (height in the name) |
 | One flat colour (print, embroidery, 3D print) | `dist/svg/print/` (flat #1F66DD, dark name) |
 | Mono | `dist/svg/black/`, `dist/svg/white/` |
@@ -78,5 +80,7 @@ python3 generator/build.py                   # rewrites dist/ from scratch
 - `generator/lockup.py`: places the name next to the logo.
 - `generator/steps.py`: the construction drawings.
 - `generator/sheet.py`: the brand sheet.
+- `generator/share.py`: the share pictures; every word is Barlow drawn as outlines.
+- `generator/assets/share-board.png`: the board drawing on the dark share picture, cropped (x 560 to 1200) from espboards `content/img/hero.png`, the share picture before 2026-12-30.
 - `generator/build.py`: writes `dist/`, `docs/construction/` and `docs/brand/`.
 - `generator/fonts/BarlowGX.ttf`: Barlow variable font, SIL Open Font License (`OFL.txt` beside it).
